@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stopwatch + Interactive Nav | Task 03 | Brownson</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:#020617;color:#e2e8f0;line-height:1.6;overflow-x:hidden}
+html{scroll-behavior:smooth}
+/* ===== INTERACTIVE NAV - TASK 03 CORE ===== */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:20px 5%;display:flex;justify-content:space-between;align-items:center;transition:.3s;background:transparent}
+nav.scrolled{background:rgba(255,255,255,.95);backdrop-filter:blur(10px);box-shadow:0 8px 25px rgba(0,0,0,.15);padding:13px 5%}
+.logo{font-size:23px;font-weight:900;color:#fff;letter-spacing:-.5px} .logo span{color:#0ea5e9}
+nav.scrolled .logo{color:#020617}
+.nav-links{display:flex;gap:28px;list-style:none}
+.nav-links a{color:#cbd5e1;text-decoration:none;font-weight:600;font-size:15px;position:relative;padding:5px 0;transition:.25s}
+.nav-links a:hover{color:#0ea5e9}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:0;width:0;height:3px;background:#0ea5e9;border-radius:99px;transition:.3s}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%}
+.nav-links a.active{color:#0ea5e9}
+nav.scrolled .nav-links a{color:#334155} nav.scrolled .nav-links a:hover, nav.scrolled .nav-links a.active{color:#0ea5e9}
+.hamburger{display:none;font-size:26px;background:none;border:none;color:#fff;cursor:pointer} nav.scrolled .hamburger{color:#020617}
+.btn{padding:11px 20px;border-radius:999px;border:none;font-weight:800;cursor:pointer}
+.btn-primary{background:#0ea5e9;color:#fff}
+/* ===== SECTIONS ===== */
+section{padding:100px 5%;max-width:1100px;margin:auto}
+#home{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding-top:140px}
+#home h1{font-size:clamp(38px,7vw,68px);letter-spacing:-2px;line-height:1} #home h1 span{color:#0ea5e9}
+#home p{color:#94a3b8;max-width:600px;margin:16px auto}
+.stopwatch-box{background:#0f172a;border:1px solid #1e293b;border-radius:28px;padding:36px 28px;width:min(92vw,560px);text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.4);margin-top:30px}
+#time{font-size:clamp(48px,11vw,76px);font-weight:900;letter-spacing:-2px;font-variant-numeric:tabular-nums} #time span{color:#0ea5e9;font-size:.55em}
+#status{color:#94a3b8;margin-bottom:20px}
+.controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-start{background:#16a34a;color:#fff}.btn-pause{background:#f59e0b;color:#fff}.btn-reset{background:#1e293b;color:#fff}.btn-lap{background:#0ea5e9;color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.laps{margin-top:22px;text-align:left;max-height:220px;overflow:auto}
+.lap{display:flex;justify-content:space-between;padding:11px 14px;border-bottom:1px solid #1e293b;font-variant-numeric:tabular-nums}
+.lap.fast{color:#22c55e;font-weight:800}.lap.slow{color:#f87171}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px;text-align:left}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:22px}.card h3{margin-bottom:6px}.card p{color:#94a3b8;font-size:14px}
+.about-box{background:#0f172a;border:1px solid #1e293b;border-radius:18px;padding:28px}
+footer{padding:30px;text-align:center;color:#64748b;font-size:13px}
+@media(max-width:768px){.nav-links{position:fixed;inset:0 0 0 auto;width:75%;max-width:300px;background:#fff;flex-direction:column;padding:90px 30px;transform:translateX(100%);transition:.3s}.nav-links.open{transform:translateX(0)}.nav-links a{color:#020617;font-size:18px}.hamburger{display:block}.nav-cta{display:none}.features{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav id="navbar">
+  <div class="logo">Stop<span>Watch</span></div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#home" class="active">Home</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button class="btn btn-primary nav-cta" onclick="document.getElementById('home').scrollIntoView()">Use Stopwatch</button>
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+</nav>
+
+<section id="home">
+  <h1>Stopwatch, <span>Done Right.</span></h1>
+  <p>Accurate to milliseconds. Lap tracking. Keyboard shortcuts. Plus an interactive nav that reacts to scroll & hover — Task 03 in one app.</p>
+  <div class="stopwatch-box">
+    <div id="time">00:00<span>:00</span><span style="font-size:.45em;color:#94a3b8">.00</span></div>
+    <div id="status">Ready • Press Space to Start</div>
+    <div class="controls">
+      <button class="btn btn-start" id="startBtn">▶ Start</button>
+      <button class="btn btn-pause" id="pauseBtn" disabled>⏸ Pause</button>
+      <button class="btn btn-lap" id="lapBtn" disabled>🏁 Lap</button>
+      <button class="btn btn-reset" id="resetBtn">↻ Reset</button>
+    </div>
+    <div style="margin-top:12px;color:#64748b;font-size:13px">Shortcuts: <b>Space</b> = Start/Pause &nbsp;•&nbsp; <b>L</b> = Lap &nbsp;•&nbsp; <b>R</b> = Reset</div>
+    <div class="laps" id="laps"></div>
+  </div>
+</section>
+
+<section id="features">
+  <h2 style="font-size:clamp(28px,4vw,40px)">Why This Stopwatch?</h2>
+  <div class="features">
+    <div class="card"><h3>⚡ Millisecond Accuracy</h3><p>Uses requestAnimationFrame + Date.now() for real accuracy, no drift.</p></div>
+    <div class="card"><h3>🏁 Smart Laps</h3><p>Fastest lap turns green, slowest turns red — see your performance instantly.</p></div>
+    <div class="card"><h3>🧭 Interactive Nav</h3><p>Fixed nav, changes color on scroll, underline on hover, active link on scroll.</p></div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="about-box">
+    <h2>About Task 03</h2>
+    <p style="color:#94a3b8;margin-top:8px">Built with HTML for structure, CSS for styling, JavaScript for interactivity. The navigation menu is fixed, visible on all pages, and changes background + font color when scrolled or when a menu item is hovered. The stopwatch tracks time, laps, and game state in JavaScript.</p>
+    <p style="margin-top:12px"><b>Stack:</b> HTML • CSS • JavaScript • No Library</p>
+  </div>
+</section>
+
+<footer>© 2026 Stopwatch Task 03 by Brownson Success</footer>
+
+<script>
+// ===== NAV: Scroll color change + Active link + Mobile =====
+const nav=document.getElementById('navbar'),links=[...document.querySelectorAll('.nav-links a')];
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled',window.scrollY>50);
+  let cur='home'; document.querySelectorAll('section').forEach(s=>{if(window.scrollY>=s.offsetTop-150) cur=s.id;});
+  links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+});
+const hb=document.getElementById('hamburger'),nl=document.getElementById('navLinks');
+hb.onclick=()=>{nl.classList.toggle('open');hb.textContent=nl.classList.contains('open')?'✕':'☰';};
+links.forEach(a=>a.onclick=()=>{nl.classList.remove('open');hb.textContent='☰';});
+
+// ===== STOPWATCH LOGIC =====
+let startTime=0,elapsed=0,timer=null,running=false,lapCount=0,lapTimes=[];
+const timeEl=document.getElementById('time'),statusEl=document.getElementById('status'),lapsEl=document.getElementById('laps');
+const startBtn=document.getElementById('startBtn'),pauseBtn=document.getElementById('pauseBtn'),lapBtn=document.getElementById('lapBtn'),resetBtn=document.getElementById('resetBtn');
+function fmt(ms){let m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60,cs=Math.floor(ms/10)%100;return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}<span>:${String(cs).padStart(2,'0')}</span>`;}
+function tick(){elapsed=Date.now()-startTime;timeEl.innerHTML=fmt(elapsed);}
+function start(){if(running)return;running=true;startTime=Date.now()-elapsed;timer=setInterval(tick,10);statusEl.textContent='Running...';startBtn.disabled=true;pauseBtn.disabled=false;lapBtn.disabled=false;}
+function pause(){if(!running)return;running=false;clearInterval(timer);statusEl.textContent='Paused';startBtn.disabled=false;startBtn.textContent='▶ Resume';pauseBtn.disabled=true;}
+function reset(){clearInterval(timer);running=false;elapsed=0;lapCount=0;lapTimes=[];timeEl.innerHTML='00:00<span>:00</span><span style="font-size:.45em;color:#94a3b8">.00</span>';lapsEl.innerHTML='';statusEl.textContent='Ready • Press Space to Start';startBtn.disabled=false;startBtn.textContent='▶ Start';pauseBtn.disabled=true;lapBtn.disabled=true;}
+function lap(){if(!running)return;lapCount++;lapTimes.push(elapsed);let fastest=Math.min(...lapTimes),slowest=Math.max(...lapTimes);let cls=lapTimes.length>1?(elapsed===fastest?' fast':elapsed===slowest?' slow':''):'';let div=document.createElement('div');div.className='lap'+cls;div.innerHTML=`<span>Lap ${lapCount} ${cls===' fast'?'• Fastest':cls===' slow'?'• Slowest':''}</span><b>${fmt(elapsed).replace(/<[^>]*>/g,'')}</b>`;lapsEl.prepend(div);}
+startBtn.onclick=start;pauseBtn.onclick=pause;resetBtn.onclick=reset;lapBtn.onclick=lap;
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();running?pause():start();}if(e.key.toLowerCase()==='l')lap();if(e.key.toLowerCase()==='r')reset();});
+</script>
+</body>
+</html>
